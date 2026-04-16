@@ -1,7 +1,8 @@
+import os
 import socket
 
-HOST = "127.0.0.1"
-PORT = 9090
+HOST = os.getenv("TCP_HOST", "127.0.0.1")
+PORT = int(os.getenv("TCP_PORT", "9090"))
 
 
 def send_message(message: str) -> str:

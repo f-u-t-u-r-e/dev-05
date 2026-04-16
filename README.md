@@ -1,111 +1,88 @@
-# dev-2026-05
+# Python TCP 协议通信项目
 
-## 题目名称
+## 项目简介
 
-Python TCP 初学者任务：实现一个简单的文本协议服务器与客户端
+这是一个使用 Python 实现的简单 TCP 文本协议服务。服务端接收客户端消息后，会按协议返回对应结果。
 
-## 这是一道什么题
+当前已完成的核心命令：
 
-这道题主要考查：
+- `PING` -> `PONG`
+- `ECHO <text>` -> 返回原文本
+- `UPPER <text>` -> 返回大写文本
+- `ADD <a> <b>` -> 返回两个整数之和
 
-- Python 基础语法
-- TCP Socket 基础使用
-- 服务端与客户端基础通信
-- 简单文本协议理解与实现
-- 基础测试通过能力
-- README 说明能力
+## 我完成的内容
 
-这道题面向新人，不要求复杂网络框架，不要求数据库，不要求 Web 服务。
+- 阅读 `TASK.md` 和测试文件，确认协议要求
+- 补全 [protocol.py](./protocol.py) 中 `ECHO`、`UPPER`、`ADD` 的处理逻辑
+- 处理 `ADD` 参数不合法时的错误返回
+- 新增 `tests/conftest.py`，解决 `pytest` 导入项目模块的问题
+- 调整 `server.py` 和 `client_example.py`，支持通过环境变量配置地址和端口，减少端口冲突带来的运行问题
 
-重点是：
+## 项目结构
 
-- 你能不能看懂一个简单协议
-- 你能不能完成服务端与客户端的基础交互
-- 你能不能让核心功能跑通
+- `server.py`：TCP 服务端
+- `client_example.py`：客户端示例
+- `protocol.py`：协议处理逻辑
+- `tests/test_protocol.py`：核心测试
+- `report.md`：本次任务说明
+- `ai-usage.md`：AI 使用记录
 
----
+## 运行方式
 
-## 如果这是模板仓库，你应该怎么开始
-
-### 第一步：使用模板创建你自己的仓库
-在 GitHub 页面点击：
-
-- `Use this template`
-- 创建你自己的新仓库
-
-### 第二步：克隆到本地
-
-```bash
-git clone <你的仓库地址>
-cd <你的仓库名>
-```
-
-### 第三步：创建虚拟环境（建议使用）
-
-#### Linux / macOS
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-#### Windows PowerShell
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
-
-### 第四步：安装依赖
+### 1. 安装依赖
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 第五步：阅读题目与协议说明
+### 2. 启动服务端
 
-请优先阅读：
+默认启动方式：
 
-- [TASK.md](./TASK.md)
-- `protocol.py`
+```bash
+python server.py
+```
 
-### 第六步：开始完成代码
+如果本机 `9090` 端口已被占用，可以临时指定端口：
 
-你主要会修改：
+```bash
+TCP_PORT=19090 python server.py
+```
 
-- `server.py`
-- 可能还包括 `client_example.py`
+也可以同时指定地址：
 
----
+```bash
+TCP_HOST=127.0.0.1 TCP_PORT=19090 python server.py
+```
 
-## 提交要求
+### 3. 运行客户端示例
 
-你需要提交：
+默认连接 `127.0.0.1:9090`：
 
-1. 完整源码
-2. `README.md`
-3. 通过题目要求的核心测试
+```bash
+python client_example.py
+```
 
----
+如果服务端使用了自定义端口，客户端也使用相同环境变量：
 
-## 评分与验收说明
+```bash
+TCP_PORT=19090 python client_example.py
+```
 
-详细内容请查看：
+### 4. 运行测试
 
-- [评分细则（面向 agent）](./docs/scoring.md)
-- [验收清单](./docs/checklist.md)
-- [学生 README 模板](./docs/student-readme-template.md)
+```bash
+pytest
+```
 
----
+## 实现思路
 
-## 给候选人的说明
+这个项目保持了原有结构，没有重写主架构。主要做法是根据测试要求补全协议处理逻辑，并保证错误输入时返回明确的错误信息。
 
-这道题不是比谁写得最复杂，而是看你是否具备基础的 Python 和网络编程能力。
+为了让程序在不同环境下更容易运行，我保留了原来的默认地址和端口，同时增加了环境变量配置方式，这样在默认端口被占用时也能直接启动服务。
 
-请优先保证：
+## 验证结果
 
-- 理解协议要求
-- 服务端能正常启动
-- 客户端和服务端能完成基础交互
-- 核心测试能通过
-- README 能说明你做了什么
+- `pytest` 结果：`7 passed`
+- 已验证服务端可以启动，并能正确处理客户端发送的 `ADD 2 3` 请求，返回 `5`
