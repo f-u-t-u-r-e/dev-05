@@ -1,9 +1,10 @@
+import os
 import socket
 from protocol import handle_message
 
 
-HOST = "127.0.0.1"
-PORT = 9090
+HOST = os.getenv("TCP_HOST", "127.0.0.1")
+PORT = int(os.getenv("TCP_PORT", "9090"))
 
 
 def run_server(host: str = HOST, port: int = PORT) -> None:
